@@ -38,12 +38,12 @@ import java.time.Instant
 import java.time.LocalDateTime
 
 data class HomeUiState(
-    /** Favorites as shown: apps that have a show row are left out. */
+    /** Favorites as shown: every stored favorite whose app is installed, show row or not. */
     val favorites: List<LauncherApp> = emptyList(),
     val showRows: List<ShowRow> = emptyList(),
     val apps: List<LauncherApp> = emptyList(),
     val loaded: Boolean = false,
-    /** Every stored favorite, including those hidden because they have a show row. */
+    /** Every stored favorite, including those whose app is (temporarily) missing. */
     val favoriteKeys: Set<String> = emptySet(),
     /** The mode the show rows are in, or null when the list has no schedule. */
     val audience: Audience? = null,
@@ -251,16 +251,16 @@ internal fun homeUiState(
     val byKey = installed.associateBy { it.key }
     val byPackage = installed.associateBy { it.packageName }
     // Rows for apps that aren't installed, or without shows, are hidden.
-    // Rows left without shows in this mode are hidden like empty rows, so their app is a favorite again.
+    // Rows left without shows in this mode are hidden like empty rows.
     val showRows = config.forAudience(audience).mapNotNull { row ->
         val app = byPackage[row.app] ?: return@mapNotNull null
         ShowRow(app, row.shows.map { ShowTile(it, it.image?.let(artwork::get)) })
             .takeIf { it.shows.isNotEmpty() }
     }
-    val showRowPackages = showRows.map { it.app.packageName }.toSet()
     return HomeUiState(
-        // Favorites whose app is (temporarily) missing or has a show row are hidden, not forgotten.
-        favorites = favoriteKeys.mapNotNull { byKey[it] }.filterNot { it.packageName in showRowPackages },
+        // Favorites stay in the Favorites row whatever the mode, so a mode switch never moves them.
+        // Those whose app is (temporarily) missing are hidden, not forgotten.
+        favorites = favoriteKeys.mapNotNull { byKey[it] },
         showRows = showRows,
         apps = installed,
         loaded = apps != null,

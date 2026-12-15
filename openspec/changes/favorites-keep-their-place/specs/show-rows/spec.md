@@ -11,7 +11,6 @@ For each config row whose app is installed, the home screen SHALL show a horizon
 - **WHEN** a config row names an app that isn't installed
 - **THEN** no row is shown for it
 
-#### Scenario: Show row replaces the favorite tile
 #### Scenario: Favorite with a show row
 - **WHEN** an app is a favorite and also has a show row
 - **THEN** it appears both as the row's first tile and in the Favorites row, in its stored position

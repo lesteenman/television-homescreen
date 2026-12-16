@@ -28,7 +28,7 @@ import androidx.tv.material3.Text
 import me.steenman.tvlauncher.R
 import me.steenman.tvlauncher.data.LauncherApp
 
-/** Long-press menu for an app card. Move actions only appear for favorites. */
+/** Long-press menu for an app card. Move actions only appear for favorites; "Remove" is last. */
 @Composable
 fun AppActionSheet(
     app: LauncherApp,
@@ -60,14 +60,22 @@ fun AppActionSheet(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
                 )
-                if (isFavorite) {
-                    ActionItem(R.string.remove_favorite, onRemoveFavorite, onDismiss, first)
-                    if (canMoveLeft) ActionItem(R.string.move_left, onMoveLeft, onDismiss)
-                    if (canMoveRight) ActionItem(R.string.move_right, onMoveRight, onDismiss)
-                } else {
-                    ActionItem(R.string.add_favorite, onAddFavorite, onDismiss, first)
+                // "Remove" comes last and never has initial focus: one stray OK after a long press
+                // (a child holding the button, then pressing again) would otherwise drop the favorite.
+                val items = buildList {
+                    if (isFavorite) {
+                        if (canMoveLeft) add(R.string.move_left to onMoveLeft)
+                        if (canMoveRight) add(R.string.move_right to onMoveRight)
+                        add(R.string.app_info to onAppInfo)
+                        add(R.string.remove_favorite to onRemoveFavorite)
+                    } else {
+                        add(R.string.add_favorite to onAddFavorite)
+                        add(R.string.app_info to onAppInfo)
+                    }
                 }
-                ActionItem(R.string.app_info, onAppInfo, onDismiss)
+                items.forEachIndexed { index, (label, action) ->
+                    ActionItem(label, action, onDismiss, if (index == 0) first else Modifier)
+                }
             }
         }
 

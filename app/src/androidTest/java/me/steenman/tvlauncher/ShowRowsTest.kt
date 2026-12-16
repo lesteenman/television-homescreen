@@ -44,7 +44,7 @@ class ShowRowsTest {
         LauncherApp(ComponentName(packageName, "$packageName.Main"), label, banner = null, icon = null)
 
     @Test
-    fun rowsOnlyForInstalledAppsAndTheyReplaceFavoriteTiles() {
+    fun rowsOnlyForInstalledAppsAndFavoritesStay() {
         val state = homeUiState(
             apps = listOf(store, settings, youtube),
             favoriteKeys = listOf(youtube.key, store.key),
@@ -54,8 +54,8 @@ class ShowRowsTest {
 
         assertEquals(listOf(youtube), state.showRows.map { it.app })
         assertEquals(shows, state.showRows.single().shows.map { it.show })
-        // YouTube has a row, so only Store is left in Favorites; YouTube is still a stored favorite.
-        assertEquals(listOf(store), state.favorites)
+        // YouTube has a row and stays in Favorites too, so switching modes never moves a favorite.
+        assertEquals(listOf(youtube, store), state.favorites)
         assertEquals(true, state.isFavorite(youtube))
     }
 

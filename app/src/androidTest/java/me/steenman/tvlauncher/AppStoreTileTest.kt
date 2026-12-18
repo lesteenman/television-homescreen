@@ -1,9 +1,13 @@
 package me.steenman.tvlauncher
 
 import android.content.ComponentName
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import me.steenman.tvlauncher.data.LauncherApp
@@ -42,11 +46,13 @@ class AppStoreTileTest {
         }
     }
 
+    @OptIn(ExperimentalTestApi::class)
     @Test
     fun tileShownAndOpensStore() {
         var opened = 0
         show(store) { opened++ }
-        compose.onNodeWithText("Play Store").performClick()
+        // TV cards react to the remote's OK button, not to touch, so performClick() does nothing.
+        compose.onNodeWithText("Play Store").requestFocus().performKeyInput { pressKey(Key.DirectionCenter) }
         assertEquals(1, opened)
     }
 
